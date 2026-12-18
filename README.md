@@ -14,3 +14,6 @@ Registro de ingresos y salidas del **Centro de Traslado por Protección (CTP)** 
 
 ## Stack
 HTML, CSS y JavaScript sin dependencias. En producción: AWS (S3 + CloudFront, API Gateway + Lambda, RDS PostgreSQL, Cognito) con integración al RNMC para autollenado.
+
+## Modelo de datos
+Esquema estrella con `traslados` como tabla de hechos y personas, funcionarios y catálogos como dimensiones. Diagrama y decisiones en [`db/MODELO_DATOS.md`](db/MODELO_DATOS.md); DDL de PostgreSQL en [`db/schema.sql`](db/schema.sql).
