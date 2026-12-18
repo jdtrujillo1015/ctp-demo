@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de ingresos CTP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="barra">
+  <div>
+    <h1>Registro de ingresos CTP</h1>
+    <p class="sub">Centro de Traslado por Protección · <strong>demo con datos inventados</strong> · <a href="#" onclick="restablecerDemo();return false">restablecer demo</a></p>
+  </div>
+  <nav>
+    <button type="button" class="tab activo" data-vista="formulario">Nuevo ingreso</button>
+    <button type="button" class="tab" data-vista="activos">Activos <span id="contador-activos" class="pastilla" hidden></span></button>
+    <button type="button" class="tab" data-vista="registros">Registros</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ FORMULARIO ============ -->
+<section id="vista-formulario">
+<form id="form-ctp" novalidate autocomplete="off">
+  <input type="hidden" name="id">
+
+  <!-- 1. Ingreso -->
+  <fieldset>
+    <legend><span class="num">1</span> Ingreso y procedimiento</legend>
+    <div class="rejilla">
+      <label class="campo c2">Comparendo o expediente *
+        <div class="con-boton">
+          <input name="comparendo" required placeholder="05-001-6-2026-00000" pattern="\d{2}-\d{3}-\d-\d{4}-\d{1,7}">
+          <button type="button" id="btn-rnmc" class="secundario" title="Trae nombre, documento, fecha y artículo desde el RNMC">Consultar RNMC</button>
+        </div>
+        <small class="ayuda" id="estado-rnmc">Formato: 05-001-6-AAAA-número</small>
+      </label>
+      <label class="campo"># de formato
+        <input name="formato" readonly class="solo-lectura" title="Se asigna automáticamente al guardar">
+      </label>
+      <label class="campo">Fecha *
+        <input type="date" name="fecha" required>
+      </label>
+      <label class="campo">Hora de comparendo *
+        <input type="time" name="horaComparendo" required>
+      </label>
+      <label class="campo">Hora de ingreso CTP *
+        <input type="time" name="horaIngreso" required>
+      </label>
+      <label class="campo">Estación *
+        <select name="estacion" required data-catalogo="estaciones"></select>
+      </label>
+      <label class="campo">Cuadrante *
+        <input name="cuadrante" required list="lista-cuadrantes" class="mayus">
+      </label>
+      <label class="campo">Artículo *
+        <select name="articulo" required data-catalogo="articulos"></select>
+      </label>
+      <div class="campo c4 campo-foto">Foto al ingresar * <small class="ayuda">Condiciones en que llega la persona</small>
+        <input type="file" name="fotoIngresoArchivo" accept="image/*" capture="environment" data-foto="fotoIngreso">
+        <input type="hidden" name="fotoIngreso">
+        <img class="foto-previa" id="previa-fotoIngreso" alt="" hidden>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- 2. Persona -->
+  <fieldset>
+    <legend><span class="num">2</span> Persona trasladada</legend>
+    <div class="rejilla">
+      <label class="campo">Tipo de documento *
+        <select name="tipoDocumento" required data-catalogo="tiposDocumento"></select>
+      </label>
+      <label class="campo">Documento *
+        <input name="documento" required inputmode="numeric" maxlength="20">
+      </label>
+      <label class="campo c2">Nombres y apellidos *
+        <input name="nombres" required class="mayus">
+      </label>
+      <label class="campo">Nacionalidad *
+        <select name="nacionalidad" required data-catalogo="nacionalidades"></select>
+      </label>
+      <label class="campo">Fecha de nacimiento
+        <input type="date" name="fechaNacimiento">
+        <label class="check-mini"><input type="checkbox" name="nacimientoNoAporta"> No aporta</label>
+      </label>
+      <label class="campo">Edad *
+        <input type="number" name="edad" min="0" max="110" required>
+        <small class="ayuda" id="ayuda-edad">Se calcula con la fecha de nacimiento</small>
+      </label>
+      <label class="campo">Género *
+        <select name="genero" required data-catalogo="generos"></select>
+      </label>
+      <label class="campo">Ocupación *
+        <input name="ocupacion" required list="lista-ocupaciones" class="mayus">
+      </label>
+      <label class="campo">Nivel académico *
+        <select name="nivelAcademico" required data-catalogo="nivelesAcademicos"></select>
+      </label>
+    </div>
+  </fieldset>
+
+  <!-- 3. Enfoque diferencial -->
+  <fieldset>
+    <legend><span class="num">3</span> Enfoque diferencial <small>(marque las que apliquen)</small></legend>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" name="adultoMayor"> Adulto mayor</label>
+      <label class="chip"><input type="checkbox" name="afrocolombiano"> Afrocolombiano</label>
+      <label class="chip"><input type="checkbox" name="capacidadesDiversas"> Capacidades diversas</label>
+      <label class="chip"><input type="checkbox" name="poblacionDiversa"> Población diversa</label>
+      <label class="chip"><input type="checkbox" name="habitanteCalle"> Habitante de calle</label>
+      <label class="chip"><input type="checkbox" name="indigena"> Indígena</label>
+    </div>
+  </fieldset>
+
+  <!-- 4. Motivo -->
+  <fieldset>
+    <legend><span class="num">4</span> Motivo y lugar del traslado</legend>
+    <div class="rejilla">
+      <label class="campo c4">Motivo del traslado *
+        <select name="motivo" required data-catalogo="motivos"></select>
+      </label>
+      <label class="campo c2">Dirección de procedencia *
+        <input name="direccionProcedencia" required class="mayus" placeholder="Lugar donde se hizo el procedimiento">
+      </label>
+      <label class="campo c4">Hechos *
+        <textarea name="hechos" required minlength="20" rows="4" placeholder="Describa brevemente lo ocurrido"></textarea>
+        <small class="ayuda"><span id="conteo-hechos">0</span> caracteres (mínimo 20)</small>
+      </label>
+    </div>
+  </fieldset>
+
+  <!-- 5. Residencia y contacto -->
+  <fieldset>
+    <legend><span class="num">5</span> Residencia y contacto</legend>
+    <div class="rejilla">
+      <label class="campo c2">Dirección de residencia *
+        <input name="direccionResidencia" required class="mayus">
+        <label class="check-mini"><input type="checkbox" name="residenciaNoAporta"> No aporta / sin residencia</label>
+      </label>
+      <label class="campo c2">Municipio de residencia *
+        <input name="municipio" required list="lista-municipios" class="mayus">
+      </label>
+      <label class="campo c2">Familiar o allegado
+        <input name="familiar" class="mayus">
+      </label>
+      <label class="campo">Vínculo con el trasladado
+        <select name="vinculo" data-catalogo="vinculos"></select>
+      </label>
+      <label class="campo">Teléfono de contacto
+        <input name="telefonoContacto" inputmode="tel" pattern="\d{7,10}" placeholder="3001234567">
+      </label>
+    </div>
+  </fieldset>
+
+  <!-- 6. Funcionarios -->
+  <fieldset>
+    <legend><span class="num">6</span> Policía y funcionarios</legend>
+    <div class="rejilla">
+      <label class="campo c2">Policía que realiza el traslado *
+        <input name="policia" required class="mayus" placeholder="Grado y nombre">
+      </label>
+      <label class="campo">Celular policía *
+        <input name="celularPolicia" required inputmode="tel" pattern="\d{10}" placeholder="3001234567">
+      </label>
+      <label class="campo">Jefe de turno *
+        <select name="jefeTurno" required data-funcionarios="jefesTurno"></select>
+      </label>
+      <label class="campo c2">Veedor (Ministerio Público) *
+        <select name="veedor" required data-funcionarios="veedores"></select>
+      </label>
+      <label class="campo">Digitador *
+        <select name="digitador" required data-funcionarios="digitadores"></select>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="acciones">
+    <span id="resumen-errores" class="error-texto" role="alert"></span>
+    <button type="button" id="btn-limpiar" class="secundario">Limpiar</button>
+    <button type="submit" class="primario" id="btn-guardar">Guardar ingreso</button>
+  </div>
+</form>
+</section>
+
+<!-- ============ ACTIVOS ============ -->
+<section id="vista-activos" hidden>
+  <p class="ayuda leyenda">Personas que siguen en el CTP, la de más tiempo arriba.
+    <span class="t-normal">● menos de 8 h</span> <span class="t-alerta">● 8 a 11 h</span> <span class="t-critico">● 11 h o más</span></p>
+  <table class="tabla">
+    <thead><tr><th>Tiempo</th><th>Ingreso</th><th>#</th><th>Nombre</th><th>Documento</th><th>Motivo</th><th></th></tr></thead>
+    <tbody id="cuerpo-activos"></tbody>
+  </table>
+  <p id="sin-activos" class="vacio">No hay personas en el CTP.</p>
+</section>
+
+<!-- ============ PANEL DE SALIDA ============ -->
+<dialog id="dlg-salida">
+  <form id="form-salida" method="dialog" novalidate>
+    <h2>Registrar salida <small id="salida-formato"></small></h2>
+    <div class="resumen-persona">
+      <img id="salida-foto" class="foto-previa" alt="Foto de ingreso" hidden>
+      <dl id="salida-datos"></dl>
+    </div>
+    <fieldset>
+      <legend><span class="num">7</span> Retiro</legend>
+      <div class="rejilla">
+        <label class="campo">Hora del retiro *
+          <input type="time" name="horaRetiro" required>
+        </label>
+        <label class="campo c3">Condición del retiro *
+          <select name="condicionRetiro" required data-catalogo="condicionesRetiro"></select>
+        </label>
+        <label class="campo c4" id="salida-entrega" hidden>Familiar o allegado a quien se entrega *
+          <input name="familiarEntrega" class="mayus">
+        </label>
+      </div>
+      <small class="ayuda" id="salida-permanencia"></small>
+    </fieldset>
+    <div class="acciones-dlg">
+      <button type="button" class="secundario" id="btn-cancelar-salida">Cancelar</button>
+      <button type="submit" class="primario">Registrar salida</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ REGISTROS ============ -->
+<section id="vista-registros" hidden>
+  <div class="herramientas">
+    <input type="search" id="buscar" placeholder="Buscar por documento, nombre o comparendo">
+    <label class="check-mini"><input type="checkbox" id="solo-pendientes"> Solo pendientes de retiro</label>
+    <button type="button" id="btn-exportar" class="secundario">Exportar a Excel (CSV)</button>
+  </div>
+  <table class="tabla">
+    <thead><tr><th>#</th><th>Fecha</th><th>Ingreso</th><th>Documento</th><th>Nombre</th><th>Estación</th><th>Motivo</th><th>Retiro</th><th></th></tr></thead>
+    <tbody id="cuerpo-registros"></tbody>
+  </table>
+  <p id="sin-registros" class="vacio">Todavía no hay registros guardados.</p>
+</section>
+</main>
+
+<datalist id="lista-ocupaciones"></datalist>
+<datalist id="lista-cuadrantes"></datalist>
+<datalist id="lista-municipios"></datalist>
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<script src="catalogos.js"></script>
+<script src="demo-datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
