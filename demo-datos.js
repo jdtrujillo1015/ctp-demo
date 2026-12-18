@@ -1,8 +1,8 @@
 // Datos 100% inventados para el demo. Se cargan la primera vez que se abre la página.
 window.FUNCIONARIOS = {
-  jefesTurno: ['ANA MARÍA DEMO RESTREPO', 'JORGE IVÁN EJEMPLO SALAZAR', 'PAULA ANDREA PRUEBA OSORIO'],
-  veedores: ['CAMILO ESTEBAN FICTICIO ZAPATA', 'LAURA SOFÍA MUESTRA HENAO'],
-  digitadores: ['DIEGO ALEJANDRO ENSAYO TORO', 'NATALIA DEMO VÉLEZ', 'SANTIAGO EJEMPLO ARANGO'],
+  jefesTurno: ['JEFE DE TURNO 1', 'JEFE DE TURNO 2', 'JEFE DE TURNO 3'],
+  veedores: ['VEEDOR 1', 'VEEDOR 2'],
+  digitadores: ['DIGITADOR 1', 'DIGITADOR 2', 'DIGITADOR 3'],
 };
 
 (() => {
